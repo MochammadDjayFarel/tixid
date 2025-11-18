@@ -1,0 +1,93 @@
+@extends('template.app')
+
+@section('content')
+    <div class="container my-5">
+        @if (Session::get('success'))
+            <div class="alert alert-success">
+                {{ Session::get('success') }}
+            </div>
+        @endif
+        <div class="d-flex justify-content-end">
+            <a href="{{ Route('admin.movies.create') }}" class="btn btn-success me-2">Tambah Data</a>
+            <a href="{{ Route('admin.movies.export') }}" class="btn btn-secondary me-2">Export</a>
+            <a href="{{ Route('admin.movies.trash') }}" class="btn btn-primary me-2">History Hapus</a>
+        </div>
+        <h5 class="mt-3">Data Film</h5>
+        <table class="table table-bordered" id="movieTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Poster</th>
+                    <th>Judul Film</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+        </table>
+        <!-- Modal -->
+        <div class="modal fade" id="modalDetail" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="modalDetailBody">
+                        ...
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('script')
+
+<script>
+    $(function(){
+        $('#movieTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ Route('admin.movies.datatables') }}", // pastikan nama route benar
+             order: [[1, 'asc']], // default urut berdasarkan kolom ke-2 (title)
+            columns: [
+                {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
+                {data: 'imgPoster', name: 'imgPoster', orderable: false, searchable: false},
+                {data: 'title', name: 'title', orderable: true, searchable: true},
+                {data: 'activedBadge', name: 'activedBadge', orderable: true, searchable: false},
+                {data: 'buttons', name: 'buttons', orderable: false, searchable: false},
+            ]
+        });
+    });
+
+</script>
+
+
+<script>
+    function showModal(item) {
+        // console.log(item);
+        let image="{{ asset('storage/') }}" + "/" + item.poster;
+        // backtip (``) : menyimpan string yang berbaris baris, ada enternya
+        let content = `
+        <img src="${image}" width="120" class="d-block mx-auto my-2">
+        <ul>
+        <li>Judul Film : ${item.title}</li>
+        <li>Durasi Film : ${item.duration}</li>
+        <li>Genre Film : ${item.genre}</li>
+        <li>Sutradara : ${item.director}</li>
+        <li>Usia Minimal : <span class="badge badge-danger">${item.age_rating}</span></li>
+        <li>Sinopsis : ${item.description}</li>
+        </ul>
+        `;
+
+        let modalDetailBody = document.querySelector("#modalDetailBody");
+        modalDetailBody.innerHTML = content;
+        let modalDetail = document.querySelector("#modalDetail");
+        new bootstrap.Modal(modalDetail).show();
+    }
+</script>
+
+@endpush

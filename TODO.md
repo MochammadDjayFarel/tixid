@@ -1,0 +1,3 @@
+- [x] Fix TicketPayment model fillable to match migration: 'sarcode' instead of 'barcod', 'states' instead of 'status'
+- [x] Fix createBarcode method in TicketsController: use 'sarcode' and 'states', correct 'proccess' to 'process'
+- [x] Update payment.blade.php to use 'sarcode' instead of 'barcode'
